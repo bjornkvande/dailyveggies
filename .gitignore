@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+scripts/.cache
+playwright-report
+test-results
+.DS_Store
+
+# Local only: notes for Claude and the illustration sheet
+CLAUDE.md
+dev/

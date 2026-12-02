@@ -1,0 +1,5 @@
+dist
+data/produce.csv
+scripts/.cache
+playwright-report
+test-results
