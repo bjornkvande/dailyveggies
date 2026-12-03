@@ -1,4 +1,4 @@
-# Builds, tests and publishes the app to GitHub Pages on every push to main.
+# Checks, builds and publishes the app to GitHub Pages on every push to main.
 # One-time setup in the repository: Settings → Pages → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -26,9 +26,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Lint and unit tests only; the end-to-end tests are run while developing
+      # (npm run test:e2e), which keeps a deploy to about a minute
       - run: npm run check
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

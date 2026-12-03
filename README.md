@@ -103,7 +103,8 @@ The app is a static site. For GitHub Pages, the build uses the base path `/daily
 (override with `BASE=/ npm run build` for a host that serves it from the root, like Netlify or
 Cloudflare Pages).
 
-`.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to
-`main`. Enable it once in the repository: _Settings → Pages → Source: GitHub Actions_. The app
+`.github/workflows/deploy.yml` lints, runs the unit tests, builds and publishes to GitHub Pages
+on every push to `main`. It leaves out the end-to-end tests to keep a deploy short: run
+`npm run test:e2e` before pushing. Enable it once in the repository: _Settings → Pages → Source: GitHub Actions_. The app
 is then at `https://<user>.github.io/dailyveggies/`, and can be installed from the browser menu
 ("Add to Home Screen" / "Install app").
