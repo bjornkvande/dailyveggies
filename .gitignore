@@ -7,5 +7,4 @@ test-results
 .DS_Store
 
 # Local only: notes for Claude and the illustration sheet
-CLAUDE.md
 dev/
