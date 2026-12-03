@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm run format)",
+      "Bash(npm run check)",
+      "Bash(npm run test:e2e)",
+      "Bash(npx playwright install chromium)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add -A)",
+      "Bash(git commit *)",
+      "Bash(git pull --rebase)",
+      "Bash(git push)"
+    ]
+  }
+}
