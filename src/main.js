@@ -65,6 +65,8 @@ const state = {
   // the zoomed card: which items it steps through, and which is shown
   card: { ids: [], index: 0 },
   finderMode: "find",
+  // the favourites shown first in the finder, kept while it is open
+  finderFavourites: [],
   table: { group: "vitamins", sortKey: "name", descending: false },
 };
 
@@ -143,6 +145,7 @@ const icons = {
   close: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
   previous: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>`,
   next: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>`,
 };
 
 // The items suggested for today: in season where you live and filling the
@@ -176,17 +179,27 @@ function renderPills() {
 
 function renderGrid() {
   const ids = gridIds();
-  // Things eaten today that are not on the grid are shown after it
-  const extra = Object.keys(state.log[today()] ?? {}).filter(
-    (id) => !ids.includes(id) && itemsById.has(id),
-  );
+  // What is eaten today moves out of the grid to its own section below,
+  // in the order it was eaten, together with things not on the grid
+  const eaten = Object.keys(state.log[today()] ?? {}).filter((id) => itemsById.has(id));
   view.innerHTML = `
     <section class="board${state.editing ? " editing" : ""}">
       <div class="grid" id="grid">
-        ${[...ids, ...extra].map((id) => tile(itemsById.get(id), extra.includes(id))).join("")}
+        ${ids
+          .filter((id) => !eaten.includes(id))
+          .map((id) => tile(itemsById.get(id)))
+          .join("")}
         ${state.editing ? `<button type="button" class="tile add-tile" data-action="add-items"><span aria-hidden="true">+</span>Add</button>` : ""}
       </div>
       <div class="today" id="today"></div>
+      ${
+        eaten.length > 0
+          ? `<h2 class="eaten-heading">Eaten today</h2>
+      <div class="grid" id="eaten">
+        ${eaten.map((id) => tile(itemsById.get(id))).join("")}
+      </div>`
+          : ""
+      }
     </section>
     ${weekFooter()}`;
   updateProgress();
@@ -199,9 +212,9 @@ function tick(item) {
   return `<button type="button" class="tick" data-action="toggle" data-id="${item.id}" aria-pressed="${eaten}" aria-label="Eaten: ${esc(name(item))}"><span aria-hidden="true"></span></button>`;
 }
 
-function tile(item, extra) {
+function tile(item) {
   return `
-    <div class="tile${isEaten(item.id) ? " eaten" : ""}${extra ? " extra" : ""}" data-id="${item.id}">
+    <div class="tile${isEaten(item.id) ? " eaten" : ""}" data-id="${item.id}">
       <button type="button" class="tile-main" data-action="zoom" data-id="${item.id}" aria-label="Show ${esc(name(item))}">
         <span class="tile-art">${art(item, 120)}</span>
         <span class="tile-name">${esc(name(item))}</span>
@@ -243,15 +256,10 @@ function toggleEaten(id) {
   state.log = changePortions(state.log, today(), id, portions > 0 ? -portions : 1);
   saveLog(state.log);
   if (zoom.open) updateCardActions();
+  if (finder.open) renderFinderList(document.getElementById("finder-input").value);
   if (state.view !== "grid") return;
-  // An eaten item that is not on the grid comes and goes with the log
-  const onGrid = view.querySelector(`.tile[data-id="${id}"]`) != null;
-  if (!onGrid || (portions > 0 && !gridIds().includes(id))) {
-    renderGrid();
-    return;
-  }
-  updateProgress();
-  view.querySelector(".week").outerHTML = weekFooter();
+  // the item moves between the grid and the eaten section
+  renderGrid();
 }
 
 function setEditing(editing) {
@@ -381,6 +389,8 @@ function stepCard(direction) {
 
 function openFinder(mode) {
   state.finderMode = mode;
+  // Taken when opening, so starring an item doesn't move its row away
+  state.finderFavourites = gridIds();
   finder.innerHTML = `
     <div class="sheet-head">
       <input type="search" id="finder-input" placeholder="${mode === "add" ? "Add to my grid" : "Find an item"}" aria-label="${mode === "add" ? "Add to my grid" : "Find an item"}" autocomplete="off" />
@@ -401,7 +411,10 @@ function renderFinderList(query) {
   const row = (item) => {
     const label = `${esc(name(item))}<small>${esc(otherName(item))}</small>`;
     if (!adding) {
-      return `<li><button type="button" data-action="find" data-id="${item.id}">${art(item, 40)}<span>${label}</span></button></li>`;
+      const on = onGrid.has(item.id);
+      // The star puts the item on the grid, or takes it off again
+      const star = `<button type="button" class="star" data-action="${on ? "remove-tile" : "add-tile"}" data-id="${item.id}" aria-pressed="${on}" aria-label="Favourite: ${esc(name(item))}">${icons.star}</button>`;
+      return `<li class="find-row"><button type="button" data-action="find" data-id="${item.id}">${art(item, 40)}<span>${label}</span></button>${star}${tick(item)}</li>`;
     }
     const on = onGrid.has(item.id);
     return `<li><button type="button" data-action="${on ? "remove-tile" : "add-tile"}" data-id="${item.id}" aria-label="${esc(name(item))}: ${on ? "remove from" : "add to"} my grid">${art(item, 40)}<span>${label}</span><span class="${on ? "minus" : "plus"}" aria-hidden="true"></span></button></li>`;
@@ -409,7 +422,17 @@ function renderFinderList(query) {
   const matches = items
     .filter((item) => Object.values(item.names).some((text) => text.toLowerCase().includes(search)))
     .sort((a, b) => name(a).localeCompare(name(b)));
-  const suggested = adding && search === "" ? picksToday() : [];
+  if (!adding) {
+    const favourites = matches.filter((item) => state.finderFavourites.includes(item.id));
+    const others = matches.filter((item) => !state.finderFavourites.includes(item.id));
+    document.getElementById("finder-list").innerHTML = `
+      ${favourites.length > 0 ? `<h3>Favourites</h3><ul class="results">${favourites.map(row).join("")}</ul>` : ""}
+      ${favourites.length > 0 && others.length > 0 ? `<h3>All items</h3>` : ""}
+      ${others.length > 0 ? `<ul class="results">${others.map(row).join("")}</ul>` : ""}
+      ${matches.length === 0 ? `<ul class="results"><li class="muted">Nothing found.</li></ul>` : ""}`;
+    return;
+  }
+  const suggested = search === "" ? picksToday() : [];
   document.getElementById("finder-list").innerHTML = `
     ${suggested.length > 0 ? `<h3>Suggested for you</h3><ul class="results">${suggested.map(row).join("")}</ul><h3>All items</h3>` : ""}
     <ul class="results">${matches.length === 0 ? `<li class="muted">Nothing found.</li>` : matches.map(row).join("")}</ul>`;
@@ -626,7 +649,7 @@ function route() {
 // The items a card can step through: the grid, or the list it was opened from
 function listAround(element) {
   if (element.dataset.list) return element.dataset.list.split(",");
-  const container = element.closest("#grid, tbody");
+  const container = element.closest("#grid, #eaten, tbody");
   if (container == null) return [];
   return [...new Set([...container.querySelectorAll("[data-id]")].map((el) => el.dataset.id))];
 }

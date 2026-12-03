@@ -17,6 +17,9 @@ test("should tick items as eaten, keep them after a reload and untick them", asy
   await page.getByRole("button", { name: "Eaten: Carrot" }).click();
   await expect(apple).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#today .count")).toHaveText("2 / 5 today");
+  // they move from the list to the eaten section below it
+  await expect(page.locator("#grid .tile")).toHaveCount(7);
+  await expect(page.locator("#eaten .tile")).toHaveText(["Apple", "Carrot"]);
 
   // still ticked after a reload
   await page.reload();
@@ -26,6 +29,8 @@ test("should tick items as eaten, keep them after a reload and untick them", asy
   await apple.click();
   await expect(apple).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#today .count")).toHaveText("1 / 5 today");
+  await expect(page.locator("#grid .tile").first()).toContainText("Apple");
+  await expect(page.locator("#eaten .tile")).toHaveText(["Carrot"]);
 });
 
 test("should grow a tile into a card with the details further down", async ({ page }) => {
@@ -81,15 +86,37 @@ test("should remove and add items on the grid, and remember it", async ({ page }
   await expect(page.locator("#grid")).not.toContainText("Red bell pepper");
 });
 
-test("should find any item and tick it as eaten on its card", async ({ page }) => {
+test("should find any item, star it and tick it as eaten, in the list or on its card", async ({
+  page,
+}) => {
+  // the nine on the grid come first, as favourites
   await page.getByRole("button", { name: "Find an item" }).click();
+  await expect(page.locator("#finder h3")).toHaveText(["Favourites", "All items"]);
+  await expect(page.locator("#finder .results").first().locator("li")).toHaveCount(9);
+
+  // tick blueberries with the plus at the end of their row in the list
+  await page.getByRole("searchbox", { name: "Find an item" }).fill("blueb");
+  const blueberries = page.locator("#finder").getByRole("button", { name: "Eaten: Blueberries" });
+  await blueberries.click();
+  await expect(blueberries).toHaveAttribute("aria-pressed", "true");
+
+  // star cloudberries, which puts them on the grid
+  await page.getByRole("searchbox", { name: "Find an item" }).fill("molter");
+  const cloudberries = page.getByRole("button", { name: "Favourite: Cloudberries" });
+  await expect(cloudberries).toHaveAttribute("aria-pressed", "false");
+  await cloudberries.click();
+  await expect(cloudberries).toHaveAttribute("aria-pressed", "true");
+
+  // tick kale on its card
   await page.getByRole("searchbox", { name: "Find an item" }).fill("kale");
-  await page.getByRole("button", { name: /Kale/ }).click();
+  await page.getByRole("button", { name: /Kale/ }).first().click();
   await page.locator("#zoom").getByRole("button", { name: "Eaten: Kale" }).click();
   await page.getByRole("button", { name: "Close" }).click();
-  // eaten, though not on the grid: shown after it
-  await expect(page.locator("#grid .tile.extra")).toContainText("Kale");
-  await expect(page.locator("#today .count")).toHaveText("1 / 5 today");
+
+  // eaten, though not on the grid: shown with the others eaten
+  await expect(page.locator("#eaten .tile")).toHaveText(["Blueberries", "Kale"]);
+  await expect(page.locator("#today .count")).toHaveText("2 / 5 today");
+  await expect(page.locator("#grid .tile").last()).toContainText("Cloudberries");
 });
 
 test("should show the week, what to eat more of and a sortable table", async ({ page }) => {
