@@ -97,6 +97,12 @@ src/styles.css          styles, light and dark
 e2e/                    Playwright tests
 ```
 
+## Publishing
+
+With [Claude Code](https://claude.com/claude-code) in this folder, just say **"publish"**: it runs
+the checks and all the tests, commits, and pushes, and the new version is live a minute later
+(see `.claude/skills/publish/SKILL.md`).
+
 ## Deploying
 
 The app is a static site. For GitHub Pages, the build uses the base path `/dailyveggies/`
