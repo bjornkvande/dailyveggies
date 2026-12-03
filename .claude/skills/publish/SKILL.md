@@ -42,5 +42,5 @@ it live at https://bjornkvande.github.io/dailyveggies/ in about a minute.
 
 6. **Tell them it's on its way.** Say the new version is live at
    https://bjornkvande.github.io/dailyveggies/ in about a minute, and that a phone with the app
-   installed picks up the update the next time the app is opened (maybe twice). Progress can be
-   followed at https://github.com/bjornkvande/dailyveggies/actions.
+   installed switches to it by itself a few seconds after the app is opened or brought back to
+   the screen. Progress can be followed at https://github.com/bjornkvande/dailyveggies/actions.

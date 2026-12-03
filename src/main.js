@@ -1,4 +1,5 @@
 import "./styles.css";
+import { registerSW } from "virtual:pwa-register";
 import csv from "../data/produce.csv?raw";
 import { artUrl } from "./art.js";
 import { itemName, nameLanguages, NUTRIENTS, parseItems, REGIONS } from "./data.js";
@@ -837,6 +838,23 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || today() === lastSeen) return;
   lastSeen = today();
   route();
+});
+
+// Updates: the service worker takes over as soon as a new version is
+// downloaded, and the page then reloads into it. The browser looks for a new
+// version when the app starts; a phone app woken from sleep doesn't start
+// again, so look each time the app comes into view as well.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, registration) {
+    if (registration == null) return;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      registration.update().catch(() => {
+        // offline: can safely be ignored, it looks again next time
+      });
+    });
+  },
 });
 
 window.addEventListener("hashchange", () => {
