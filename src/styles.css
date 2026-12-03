@@ -2,27 +2,27 @@
    pills and round buttons, one accent colour. */
 
 :root {
-  color-scheme: light;
-  --page: #ffffff;
-  --surface: #ffffff;
-  --tile: #f5f5f4;
-  --ink: #111111;
-  --ink-2: #5f5f5f;
-  --ink-3: #8a8a8a;
-  --line: #e6e6e6;
-  --track: #ebebeb;
-  --accent: #1d8a4c;
+  color-scheme: dark;
+  --page: #000000;
+  --surface: #141414;
+  --tile: #1c1c1c;
+  --ink: #f2f2f2;
+  --ink-2: #a6a6a6;
+  --ink-3: #757575;
+  --line: #2a2a2a;
+  --track: #2a2a2a;
+  --accent: #23a35b;
   --accent-ink: #ffffff;
-  --back: #111111;
+  --back: #1c1c1c;
   --back-ink: #f2f2f2;
   --back-ink-2: #9a9a9a;
-  --back-line: #2a2a2a;
-  --vegetable: #e4f1de;
-  --fruit: #fcebd9;
-  --berry: #f8e1e8;
-  --nut: #f1e7da;
-  --heat-rgb: 29 138 76;
-  --shadow: 0 10px 30px rgb(0 0 0 / 8%);
+  --back-line: #333333;
+  --vegetable: #1f3322;
+  --fruit: #3a2b1b;
+  --berry: #3a2029;
+  --nut: #33291d;
+  --heat-rgb: 35 163 91;
+  --shadow: 0 10px 30px rgb(0 0 0 / 60%);
   font-family:
     system-ui,
     -apple-system,
