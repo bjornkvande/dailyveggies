@@ -8,3 +8,13 @@ test-results
 
 # Local only: notes for Claude and the illustration sheet
 dev/
+
+# Secrets: never in the repo
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.claude/settings.local.json

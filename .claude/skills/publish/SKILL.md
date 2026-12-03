@@ -31,11 +31,23 @@ it live at https://bjornkvande.github.io/dailyveggies/ in about a minute.
    If something fails, stop: do not commit or push. Say what is wrong in plain words and offer to
    fix it. If the fix is clear and small, fix it, run the checks again and continue.
 
-4. **Commit.** Look at `git diff` and `git status` to see what changed. Never commit secrets
-   (`.env` files, keys, tokens). Stage everything with `git add -A` and commit with a short
-   message that says what changed for someone using the app ("Add pomegranate to the items",
-   "Bigger names on the tiles"), followed by the attribution lines your instructions give for
-   commits.
+4. **Commit.** Look at `git diff` and `git status` to see what changed. **Absolutely no
+   secrets may ever be committed or pushed**: no keys, tokens, passwords, `.env` files,
+   certificates or private config. Stage with `git add -A`, then check what is staged before
+   committing:
+   - `git diff --cached --name-only`: every file must be one you expect from the changes made.
+   - `git diff --cached`: read it, looking for anything that resembles a key, token, password
+     or connection string (e.g. `AKIA…`, `ghp_…`, `sk-…`, `-----BEGIN … PRIVATE KEY`,
+     `api_key = "…"`).
+
+   If anything looks like a secret, or a file is staged that you can't account for: unstage it
+   (`git restore --staged <file>`), do not commit or push, and say in plain words that a file
+   that looked private was left out, and that Bjørn should look at it. Never print the secret
+   itself.
+
+   Then commit with a short message that says what changed for someone using the app ("Add
+   pomegranate to the items", "Bigger names on the tiles"), followed by the attribution lines
+   your instructions give for commits.
 
 5. **Push.** Run `git pull --rebase` and then `git push`. If the pull brings a conflict, stop
    and explain; do not force-push.
